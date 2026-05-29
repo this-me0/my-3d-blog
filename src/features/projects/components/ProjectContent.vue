@@ -24,7 +24,7 @@ const loadPreviews = async () => {
 
 const nextProject = computed(() => {
   const previews = loadedPreviews.value;
-  if (!previews) return null;
+  if (!previews || previews.length <= 1) return null;
 
   const currentIndex = previews.findIndex((p) => p.slug === projectId);
   if (currentIndex === -1) return null;
@@ -51,9 +51,8 @@ onMounted(loadPreviews);
         <ProjectComponent :type="component.type" :props="component.props" :index="index" />
       </div>
     </div>
-    <div class="grid project-content-next-project-grid">
+    <div v-if="nextProject" class="grid project-content-next-project-grid">
       <Link
-        v-if="nextProject"
         :to="`/project/${nextProject.slug}`"
         replace
         class="project-content-next-project"

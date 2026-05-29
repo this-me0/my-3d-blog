@@ -3,11 +3,11 @@ import Link from "../../../components/Link.vue";
 import Notch from "../../../components/Notch.vue";
 import ArrowRightLong from "../../../components/icons/ArrowRightLong.vue";
 import gsap from "gsap";
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ButtonRound from "../../../components/ButtonRound.vue";
 import { t } from "../../../i18n/utils/translate";
-import { social } from "../../../content/social";
+import { isWechatLink, social } from "../../../content/social";
 import Plus from "../../../components/icons/Plus.vue";
 
 import type { ProjectPreview } from "../../../content/types";
@@ -19,6 +19,12 @@ const imageRef = ref<HTMLImageElement | null>(null);
 const props = defineProps<{
   preview?: ProjectPreview;
 }>();
+
+const startProjectHref = computed(() => {
+  const item = social.at(0);
+  if (!item || isWechatLink(item)) return undefined;
+  return item.url;
+});
 
 onMounted(async () => {
   if (!wrapperRef.value || ScrollTrigger.isInViewport(wrapperRef.value)) {
@@ -80,12 +86,12 @@ onUnmounted(() => {
   </Link>
 
   <Link
-    v-else
+    v-else-if="startProjectHref"
     class="preview-card children-unclickable"
     data-cursor="arrow-external"
     data-hoversound="hover"
     external
-    :href="social[0].url"
+    :href="startProjectHref"
   >
     <div class="preview-card-top preview-card-top-empty">
       <Plus class="preview-card-top-empty-icon" />

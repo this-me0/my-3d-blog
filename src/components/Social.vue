@@ -5,16 +5,17 @@ import Instagram from "./icons/Instagram.vue";
 import Mail from "./icons/Mail.vue";
 import X from "./icons/X.vue";
 import Link from "./Link.vue";
+import SocialWechat from "./SocialWechat.vue";
 import { t } from "../i18n/utils/translate";
 import ButtonRound from "./ButtonRound.vue";
+import { isWechatLink, social } from "../content/social";
 
-import { social } from "../content/social";
+import type { SocialLink } from "../content/social";
 
 const props = defineProps<{
   variant?: "theme" | "background";
 }>();
 
-// map icon names to components
 const icons = {
   mail: Mail,
   github: Github,
@@ -23,29 +24,34 @@ const icons = {
   instagram: Instagram,
 } as const;
 
-const getAriaLabel = (name: string) => `${t("go-to")} ${name.charAt(0).toUpperCase() + name.slice(1)}`;
+const getAriaLabel = (item: SocialLink) => {
+  if (isWechatLink(item)) return t("wechat");
+  return `${t("go-to")} ${item.name.charAt(0).toUpperCase() + item.name.slice(1)}`;
+};
 </script>
 
 <template>
   <div class="social">
-    <Link
-      v-for="item in social"
-      :key="item.name"
-      external
-      :href="item.url"
-      :aria-label="getAriaLabel(item.name)"
-      class="social-link"
-      data-cursor="circle-white"
-    >
-      <ButtonRound
-        renderAs="div"
-        :variant="props.variant ?? 'theme'"
-        class="children-unclickable"
-        data-hoversound="hover"
+    <template v-for="item in social" :key="item.name">
+      <SocialWechat v-if="isWechatLink(item)" :item="item" :variant="props.variant" />
+      <Link
+        v-else
+        external
+        :href="item.url"
+        :aria-label="getAriaLabel(item)"
+        class="social-link"
+        data-cursor="circle-white"
       >
-        <component :is="icons[item.name]" :aria-label="getAriaLabel(item.name)" external />
-      </ButtonRound>
-    </Link>
+        <ButtonRound
+          renderAs="div"
+          :variant="props.variant ?? 'theme'"
+          class="children-unclickable"
+          data-hoversound="hover"
+        >
+          <component :is="icons[item.name]" :aria-label="getAriaLabel(item)" external />
+        </ButtonRound>
+      </Link>
+    </template>
   </div>
 </template>
 
@@ -53,5 +59,6 @@ const getAriaLabel = (name: string) => `${t("go-to")} ${name.charAt(0).toUpperCa
 .social {
   display: flex;
   gap: var(--space-md);
+  align-items: center;
 }
 </style>

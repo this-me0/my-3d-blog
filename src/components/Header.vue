@@ -6,7 +6,7 @@ import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
 import { lenis } from "../composables/useScroll";
 import { projectId } from "../composables/useRouteObserver";
-import { social } from "../content/social";
+import { isWechatLink, social } from "../content/social";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import SoundsToggle from "./SoundsToggle.vue";
@@ -63,6 +63,12 @@ const getInTouchClassNames = computed(() => {
     "header-get-in-touch-isProjectPage": projectId.value !== null,
   };
 });
+
+const contactUrl = computed(() => {
+  const item = social.at(0);
+  if (!item || isWechatLink(item)) return "";
+  return item.url;
+});
 </script>
 
 <template>
@@ -97,16 +103,16 @@ const getInTouchClassNames = computed(() => {
     </div>
     <div class="header-right">
       <Button
+        v-if="contactUrl"
         renderAs="a"
         variant="accent"
         :aria-label="t('get-in-touch')"
-        :href="social.find((item) => item.name === 'mail')?.url ?? ''"
+        :href="contactUrl"
         external
         :class="getInTouchClassNames"
         data-cursor="circle-white"
         data-hoversound="hover"
-        >{{ t("get-in-touch") }}</Button
-      >
+      >{{ t("get-in-touch") }}</Button>
       <SoundsToggle class="header-sounds-toggle" :isDarkTheme="isDarkTheme" v-if="isFeatureEnabled('sounds')" />
     </div>
   </header>

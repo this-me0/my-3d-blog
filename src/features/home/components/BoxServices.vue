@@ -106,24 +106,42 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
   timelines.value = updatedTimelines;
 };
 
-const SERVICES_EN = [
-  { name: "Three.js & WebGL" },
-  { name: "Node.js & WebSockets" },
-  { name: "React & Vue" },
-  { name: "Kubernetes & Redis" },
-  { name: "Real-time Multiplayer" },
-] as const satisfies { name: string }[];
-
-const SERVICES_DE = [
-  { name: "Three.js & WebGL" },
-  { name: "Node.js & WebSockets" },
-  { name: "React & Vue" },
-  { name: "Kubernetes & Redis" },
-  { name: "Echtzeit-Mehrspieler" },
-] as const satisfies { name: string }[];
+const SERVICES = {
+  zh: [
+    { name: "Vue 3 & TypeScript" },
+    { name: "Three.js & WebGL" },
+    { name: "Node.js" },
+    { name: "Python" },
+    { name: "Java" },
+    { name: "GSAP 动效交互" },
+    { name: "Vite & 前端工程化" },
+    { name: "响应式设计与性能优化" },
+  ],
+  en: [
+    { name: "Vue 3 & TypeScript" },
+    { name: "Three.js & WebGL" },
+    { name: "Node.js" },
+    { name: "Python" },
+    { name: "Java" },
+    { name: "GSAP Animation" },
+    { name: "Vite & Frontend Engineering" },
+    { name: "Responsive Design & Performance" },
+  ],
+  de: [
+    { name: "Vue 3 & TypeScript" },
+    { name: "Three.js & WebGL" },
+    { name: "Node.js" },
+    { name: "Python" },
+    { name: "Java" },
+    { name: "GSAP Animation" },
+    { name: "Vite & Frontend Engineering" },
+    { name: "Responsive Design & Performance" },
+  ],
+} as const satisfies Record<string, { name: string }[]>;
 
 const services = computed(() => {
-  return locale.value === "en" ? SERVICES_EN : SERVICES_DE;
+  const current = locale.value ?? "zh";
+  return SERVICES[current] ?? SERVICES.zh;
 });
 </script>
 

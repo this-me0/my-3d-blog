@@ -41,6 +41,7 @@ onUnmounted(() => {
 
   &-content {
     position: relative;
+    overflow: visible;
     padding-top: var(--space-md);
     grid-column: 1 / 13;
     display: flex;
